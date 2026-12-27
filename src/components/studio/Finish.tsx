@@ -7,8 +7,13 @@ import { download, exportPng, fileName, loadFonts, type Design } from "@/lib/com
 import { savePhoto } from "@/lib/db";
 import { useLang } from "@/lib/i18n";
 import type { Layout } from "@/lib/layouts";
+import { count } from "@/lib/visits";
 import { loadStickers } from "@/lib/stickers";
 import type { Shot } from "./types";
+
+/** one print counts once, however many times it is downloaded, pinned or printed */
+let counted = "";
+const kept = (id: string) => { if (counted !== id) { counted = id; count("keep"); } };
 
 type Props = { sessionId: string; startedAt: number; layout: Layout; shots: Shot[]; design: Design; onBack: () => void; onNew: () => void };
 
@@ -36,7 +41,7 @@ export function Finish({ sessionId, startedAt, layout, shots, design, onBack, on
     setSaved("saving"); setError("");
     try {
       await savePhoto({ id: sessionId, blob: print.blob, w: layout.w, h: layout.h, layout: layout.id, caption: design.caption || "our little memory", createdAt: startedAt });
-      setSaved("yes");
+      setSaved("yes"); kept(sessionId);
     } catch { setSaved("no"); setError("This browser couldn't save it (it may be full, or in a private window). Please download it instead."); }
   };
 
@@ -48,6 +53,7 @@ export function Finish({ sessionId, startedAt, layout, shots, design, onBack, on
     f.id = "on-paper"; f.title = t("Print"); f.style.cssText = "position:fixed;width:0;height:0;border:0;visibility:hidden";
     f.srcdoc = `<title>bootey photobooth</title><style>@page{margin:10mm}html,body{margin:0;height:100%}img{display:block;margin:auto;max-width:100%;max-height:99vh}</style><img src="${print.url}">`;
     f.onload = () => { f.contentWindow?.focus(); f.contentWindow?.print(); };
+    kept(sessionId);
     document.body.append(f);
   };
 
@@ -64,7 +70,7 @@ export function Finish({ sessionId, startedAt, layout, shots, design, onBack, on
         <h2 className="font-swash text-4xl font-bold">{t("Ta-da!")}</h2>
         <p className="mt-2 max-w-sm text-lg max-md:mx-auto">{t("Take it home as a PNG, pin it to the gallery wall, or do both.")}</p>
         <div className="mt-6 flex max-w-xs flex-col gap-4 max-md:mx-auto">
-          <button className="btn text-lg" disabled={!print} onClick={() => print && download(print.blob, fileName(startedAt))}><Download size={20} /> {t("Download PNG")}</button>
+          <button className="btn text-lg" disabled={!print} onClick={() => { if (print) { download(print.blob, fileName(startedAt)); kept(sessionId); } }}><Download size={20} /> {t("Download PNG")}</button>
           <button className="btn btn-soft" disabled={!print || saved !== "no"} onClick={save}>{saved === "yes" ? <><Check size={18} /> {t("Pinned to the gallery")}</> : <><Heart size={18} /> {t("Save to the gallery")}</>}</button>
           <button className="btn btn-soft" disabled={!print} onClick={onPaper}><Printer size={18} /> {t("Print")}</button>
           <button className="btn btn-soft" onClick={onBack}><ArrowLeft size={18} /> {t("Keep decorating")}</button>

@@ -3,6 +3,7 @@ import { Kantumruy_Pro, Figtree, Kalam, Moul, Quicksand, Sansita_Swashed, Playba
 import type { ReactNode } from "react";
 import { Defs } from "@/components/room/art";
 import { Motion } from "@/components/ui/Motion";
+import { Counter } from "@/components/ui/Counter";
 import { Footer } from "@/components/ui/Footer";
 import { SiteHeader } from "@/components/ui/SiteHeader";
 import { event } from "@/content/event";
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="wallpaper">
         <a href="#main" className="btn sr-only focus:not-sr-only focus:!absolute focus:z-50"><T>Skip to content</T></a>
         <Defs />
+        <Counter />
         <Motion>
           <SiteHeader />
           {children}

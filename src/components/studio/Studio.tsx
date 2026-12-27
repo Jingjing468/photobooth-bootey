@@ -4,6 +4,7 @@ import { refit, type Design } from "@/lib/compose";
 import { TEMPLATES } from "@/lib/designs";
 import { useLang } from "@/lib/i18n";
 import { LAYOUTS } from "@/lib/layouts";
+import { count } from "@/lib/visits";
 import { openShop, type Piece } from "@/lib/shop";
 import { CameraBooth } from "./CameraBooth";
 import { Decorate } from "./Decorate";
@@ -42,7 +43,7 @@ export function Studio({ pieces }: { pieces: Piece[] }) {
   const restart = () => { setShots(blank(layoutId)); setRetake(null); setDesign(freshDesign()); setStep("shoot"); };
   const finishShooting = () => {
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
-    if (retake === null) { const at = Date.now(); setPrintId(layoutId); setOrder(arrange([], layout.slots.length, layout.slots.length)); setDesign((d) => refit(d, print, layout)); setSession({ id: `print-${at}-${Math.random().toString(36).slice(2, 8)}`, at }); }
+    if (retake === null) { count("shoot"); const at = Date.now(); setPrintId(layoutId); setOrder(arrange([], layout.slots.length, layout.slots.length)); setDesign((d) => refit(d, print, layout)); setSession({ id: `print-${at}-${Math.random().toString(36).slice(2, 8)}`, at }); }
     setRetake(null);
     setStep("review");
   };

@@ -4,19 +4,21 @@ import { SECTION_NAMES, type Review, type Status, type Story } from "@/lib/diary
 import { useLang } from "@/lib/i18n";
 import { ask, json } from "@/lib/mine";
 import { Snap, useDay } from "./bits";
+import { dontCount } from "@/lib/visits";
 import { ShopDesk } from "./Shop";
+import { Visitors } from "./Visitors";
 
 type Desk = { stories: Story[]; reviews: Review[]; hidden: number };
 const PILES: [Status, string, string][] = [["pending", "Waiting to be read", "Nothing is waiting. You're all caught up."], ["published", "In the diary", "Nothing has been published yet."], ["declined", "Not published", "Nothing here."]];
 
 export function Admin({ ready }: { ready: boolean }) {
   const { t } = useLang();
-  const [room, setRoom] = useState<"pages" | "frame" | "sticker">("pages");
+  const [room, setRoom] = useState<"pages" | "frame" | "sticker" | "visits">("pages");
   const out = useCallback(() => setState("out"), []);
   const [desk, setDesk] = useState<Desk | null>(null), [state, setState] = useState<"loading" | "out" | "in" | "error">("loading"), [note, setNote] = useState(""), [busy, setBusy] = useState(false), [pile, setPile] = useState<Status>("pending");
   const load = useCallback(async () => {
     const r = await ask<Desk>("/api/admin", { cache: "no-store" });
-    if (r.data) { setDesk(r.data); setState("in"); } else { setState(r.status === 401 ? "out" : "error"); if (r.status !== 401) setNote(r.error); }
+    if (r.data) { setDesk(r.data); setState("in"); dontCount(); } else { setState(r.status === 401 ? "out" : "error"); if (r.status !== 401) setNote(r.error); }
   }, []);
   useEffect(() => { if (ready) load(); }, [ready, load]);
   const enter = async (e: FormEvent<HTMLFormElement>) => {
@@ -44,8 +46,8 @@ export function Admin({ ready }: { ready: boolean }) {
   return (
     <main id="main" className="d-page d-page-wide">
       <div className="flex flex-wrap items-baseline justify-between gap-4"><h1 className="d-h1">{t("The studio desk")}</h1><button className="d-link" onClick={leave}>{t("Sign out")}</button></div>
-      <nav aria-label={t("The studio desk")} className="rooms">{([["pages", "Stories and reviews"], ["frame", "Frames"], ["sticker", "Stickers and emoji"]] as const).map(([id, name]) => <button key={id} aria-pressed={room === id} onClick={() => setRoom(id)}>{t(name)}</button>)}</nav>
-      {room !== "pages" ? <ShopDesk key={room} kind={room} onOut={out} /> : <>
+      <nav aria-label={t("The studio desk")} className="rooms">{([["pages", "Stories and reviews"], ["frame", "Frames"], ["sticker", "Stickers and emoji"], ["visits", "Visitors"]] as const).map(([id, name]) => <button key={id} aria-pressed={room === id} onClick={() => setRoom(id)}>{t(name)}</button>)}</nav>
+      {room === "visits" ? <Visitors onOut={out} /> : room !== "pages" ? <ShopDesk key={room} kind={room} onOut={out} /> : <>
       <p className="d-small mt-3">{t("Private pages, which nobody here can open: {n}", { n: desk.hidden })}</p>
       <div className="mast-index !mt-7"><ul className="flex flex-wrap gap-x-7">{PILES.map(([id, name]) => <li key={id}><button aria-pressed={pile === id} className="pile" onClick={() => setPile(id)}>{t(name)} ({[...desk.stories, ...desk.reviews].filter((s) => s.status === id).length})</button></li>)}</ul></div>
       <p role="status" className="d-small mt-4 min-h-6">{t(note)}</p>

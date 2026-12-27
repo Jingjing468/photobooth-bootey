@@ -463,6 +463,41 @@ a:hover .plate img { scale: 1.035; }
 .rooms { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
 .rooms button { min-height: 48px; padding: 8px 22px; border: 1px solid var(--color-accent); color: var(--color-accent); }
 .rooms [aria-pressed=true] { color: #fff8ef; background: var(--color-accent); }
+/* how many people came */
+.visit-dot { display: inline-block; width: 11px; height: 11px; margin-right: 6px; border-radius: 50%; background: #c9b3a8; }
+.visit-dot[data-on=true] { background: #2f8f57; box-shadow: 0 0 0 4px rgb(47 143 87 / .18); }
+.visit-tiles { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 22px; border-block: 1px solid var(--hair); }
+.visit-tiles > div { padding: 20px 22px; }
+.visit-tiles > div + div { border-left: 1px solid var(--hair); }
+.visit-tiles > div:first-child { padding-left: 0; }
+.visit-tiles dt { color: var(--color-muted); }
+.visit-tiles strong { display: block; font: 400 clamp(2.4rem, 5vw, 3.4rem)/1.15 var(--big); color: var(--color-accent); }
+.visit-tiles dd > span { display: block; margin-top: 4px; font-size: 15px; color: var(--color-muted); }
+.visit-chart { position: relative; margin-top: 46px; padding-left: 44px; }
+.visit-lines { position: absolute; inset: 0 0 26px 44px; }
+.visit-lines i { position: absolute; inset-inline: 0; border-top: 1px solid var(--hair); }
+.visit-lines span { position: absolute; right: calc(100% + 10px); translate: 0 -50%; font-size: 13px; font-style: normal; color: var(--color-muted); }
+.visit-bars { position: relative; display: grid; grid-template-columns: repeat(14, 1fr); height: 220px; }
+.visit-bars button { position: relative; display: flex; align-items: flex-end; justify-content: center; }
+.visit-bars button > i { width: min(24px, 100% - 4px); min-height: 3px; border-radius: 4px 4px 0 0; background: var(--color-accent); transition: background .15s; }
+.visit-bars button[data-on=true] { background: rgb(142 31 47 / .06); }
+.visit-bars button[data-on=true] > i { background: var(--color-lotus); }
+.visit-tip { position: absolute; z-index: 1; bottom: calc(100% - 26px); translate: -50% 0; display: grid; width: 160px; padding: 9px 12px; font-size: 14px; line-height: 1.45; text-align: center; pointer-events: none; background: #fffdf8; box-shadow: 0 0 0 1px var(--hair), 0 12px 20px -12px rgb(80 30 20 / .6); }
+.visit-tip span { color: var(--color-muted); }
+.visit-days { display: grid; grid-template-columns: repeat(14, 1fr); height: 26px; }
+.visit-days span { display: flex; justify-content: center; padding-top: 6px; font-size: 13px; line-height: 20px; white-space: nowrap; color: var(--color-muted); width: 0; margin-inline: auto; }
+.visit-table { margin-top: 14px; width: min(100%, 460px); font-variant-numeric: tabular-nums; }
+.visit-table :is(th, td) { padding: 8px 0; text-align: right; font-weight: 400; border-top: 1px solid var(--hair); }
+.visit-table th:first-child { text-align: left; }
+.visit-table thead th { color: var(--color-muted); border: 0; }
+@media (max-width: 767px) {
+  .visit-tiles { grid-template-columns: 1fr 1fr; }
+  .visit-tiles > div { padding: 18px 14px; }
+  .visit-tiles > div:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .visit-tiles > div:nth-child(n+3) { border-top: 1px solid var(--hair); }
+  .visit-chart, .visit-lines { --left: 32px; }
+  .visit-chart { padding-left: 32px; } .visit-lines { left: 32px; }
+}
 .maker { padding: clamp(20px, 3vw, 34px); background: #fffaf0; box-shadow: 0 18px 30px -24px rgb(80 30 20 / .6); }
 .pick-file { cursor: pointer; }
 .pick-file:focus-within { outline: 2px solid var(--color-accent); outline-offset: 3px; }

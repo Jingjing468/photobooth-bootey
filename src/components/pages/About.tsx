@@ -22,6 +22,7 @@ const PRIVACY = [
   ["Gallery photos stay with you.", "They're kept in this browser and never uploaded. On a shared laptop, the next person can see them too."],
   ["Stories and letters are private.", "They're kept on the studio's server. Nobody sees a story without its link unless you ask to publish it."],
   ["You can take them back.", "Delete a story, letter or review any time from the browser you wrote it in."],
+  ["We only count how many people come.", "A random number in your browser helps us count you once. It says nothing about who you are."],
 ];
 
 export function About({ reviews }: { reviews: Review[] }) {
