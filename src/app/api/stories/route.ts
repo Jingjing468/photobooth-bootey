@@ -5,7 +5,7 @@ import { fail, foreign, tooMany } from "@/lib/server/guard";
 
 export const POST = (req: Request) => answer(async () => {
   if (foreign(req)) return fail(403, "Please use the form on the site.");
-  if (tooMany(req, "write", 20, 60)) return fail(429, "That's a lot of pages for one hour. Please come back a little later.");
+  if (await tooMany(req, "write", 20, 60)) return fail(429, "That's a lot of pages for one hour. Please come back a little later.");
   const form = await readForm(req);
   const section = String(form.get("section")) as Section, happenedOn = words(form, "happenedOn", 10);
   const story = { section, title: words(form, "title", LIMITS.title), body: words(form, "body", LIMITS.body, false), name: words(form, "name", LIMITS.name), happenedOn, share: form.get("visibility") === "public" };

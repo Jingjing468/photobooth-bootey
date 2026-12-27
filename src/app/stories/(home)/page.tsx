@@ -19,8 +19,8 @@ async function Inside({ category, q }: { category?: Category; q: string }) {
   await connection();
   if (category || q) {
     const visitors = !category || category === "community" || (OCCASIONS as readonly string[]).includes(category);
-    return <Results category={category} q={q} stories={visitors ? published({ category, q }) : []} own={findEntries(category, q)} />;
+    return <Results category={category} q={q} stories={visitors ? await published({ category, q }) : []} own={findEntries(category, q)} />;
   }
-  const lead = featured();
-  return <DiaryHome lead={lead} recent={published({ limit: 6 }).filter((s) => s.id !== lead?.id).slice(0, 5)} latest={Object.fromEntries(OCCASIONS.map((o) => [o, published({ category: o, limit: 1 })[0]]))} />;
+  const [lead, recent, latest] = await Promise.all([featured(), published({ limit: 6 }), Promise.all(OCCASIONS.map(async (o) => [o, (await published({ category: o, limit: 1 }))[0]] as const))]);
+  return <DiaryHome lead={lead} recent={recent.filter((s) => s.id !== lead?.id).slice(0, 5)} latest={Object.fromEntries(latest)} />;
 }

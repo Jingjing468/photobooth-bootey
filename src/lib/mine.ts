@@ -21,7 +21,7 @@ export function useMine() {
 export async function ask<T>(url: string, init?: RequestInit): Promise<{ data: T; error?: undefined; status: number } | { data?: undefined; error: string; status: number }> {
   try {
     const r = await fetch(url, init), data = await r.json().catch(() => null);
-    return r.ok && data ? { data, status: r.status } : { error: data?.error ?? "The diary couldn't be reached. Nothing was lost, please try again.", status: r.status };
+    return r.ok && data ? { data, status: r.status } : { error: data?.error ?? (r.status === 413 ? "Those photos are too big. Please choose smaller ones." : undefined) ?? "The diary couldn't be reached. Nothing was lost, please try again.", status: r.status };
   } catch { return { error: "You seem to be offline. Nothing was lost, please try again.", status: 0 }; }
 }
 export const json = (method: string, body?: unknown, owner?: string): RequestInit => ({ method, headers: { ...(body !== undefined && { "content-type": "application/json" }), ...(owner && { "x-owner": owner }) }, body: body === undefined ? undefined : JSON.stringify(body) });

@@ -4,7 +4,7 @@ import { fail, foreign, isAdmin } from "@/lib/server/guard";
 import { pieces, savePiece } from "@/lib/server/shop";
 import { isGroup, PIECE, type Kind } from "@/lib/shop";
 
-export const GET = () => answer(async () => ((await isAdmin()) ? Response.json({ pieces: pieces() }, { headers: { "cache-control": "no-store" } }) : fail(401, "Please sign in again.")));
+export const GET = () => answer(async () => ((await isAdmin()) ? Response.json({ pieces: await pieces() }, { headers: { "cache-control": "no-store" } }) : fail(401, "Please sign in again.")));
 
 /** Windows arrive as fractions of the picture, so they fit whatever size it is saved at. */
 function slotsOf(v: FormDataEntryValue | null): Slot[] {

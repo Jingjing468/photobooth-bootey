@@ -39,20 +39,27 @@ Browsers only allow the camera on `http://localhost` or an `https://` address. O
 | Studio tales, Behind Bootey, Special Editions | `src/content/diary.ts` (the four tales themselves are `stories` in `src/content/event.ts`) |
 | Pages and forms | `src/components/diary/`, look in `src/app/globals.css` under "The Bootey Diaries" |
 | Who may see what | `src/lib/server/diary.ts` |
-| Visitors' stories, letters, reviews and photos, and the frames and stickers added on the admin page | the `data/` folder (not in git). Set `DIARY_DATA` to keep it somewhere else |
+| Visitors' stories, letters, reviews and photos, and the frames and stickers added on the admin page | one database: `data/diary.sqlite` on your computer (not in git; `DIARY_DATA` moves it), Turso online. See `src/lib/server/db.ts` |
 
 **Reading what visitors send:** open `/admin` and sign in with `ADMIN_PASSWORD` from `.env.local`. Stories somebody asked to publish wait there until you publish or decline them. Private ones are only counted. Reviews from the About page show straight away; you can take them down there. Only reviews with a link in them wait.
 
 **Frames and stickers:** the same page has *Frames* and *Stickers and emoji*. Add a picture, tap its photo windows, give it a name. You can rename or hide everything, and edit or delete what you added. The ones that came with the site are in the code and can't be deleted there, only hidden.
 
-**Back up `data/`.** It is the only copy.
+**Where it is kept:** on your computer in `data/diary.sqlite`; online in the Turso database. They are separate: what you write on your computer doesn't appear online. Everything, pictures included, is in that one database, so that is what to back up.
 
-**Putting it online:** the diary needs Node 22.13 or newer and a disk that is kept between restarts (a small VPS, or a host with a persistent volume). On hosts that wipe the disk, such as Vercel, stories and letters would disappear. Set `ADMIN_PASSWORD` there too, and use `https`.
+**Putting it online with Vercel**
 
-The `Dockerfile` is ready for such a host: attach a disk at `/data` and set `ADMIN_PASSWORD`.
+1. Import the GitHub repository in Vercel.
+2. In the project: *Storage*, add **Turso** (Tokyo is closest to where `vercel.json` runs the site) and connect it. That adds `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`.
+3. *Settings, Environment Variables*: add `ADMIN_PASSWORD` (at least 8 characters).
+4. Deploy again, because variables only reach new deployments.
+
+Vercel accepts at most 4.5 MB in one request, so the browser makes photos smaller before sending them.
+
+**Or on a host with a disk:** the `Dockerfile` is ready. Attach a disk at `/data` and set `ADMIN_PASSWORD`; no Turso needed.
 
 ## Privacy
 
 Prints saved to the gallery are kept in IndexedDB in the browser that took them and are never uploaded, so everyone using the same laptop and browser sees the same gallery.
 
-Photos that somebody adds to a diary story or a letter are uploaded and stored in `data/`, without their location and camera details. Stories are private unless the writer asks to publish, and appear only after approval. Letters are never listed; anybody with the link can open them. Writers can delete both from the browser they used.
+Photos that somebody adds to a diary story or a letter are uploaded and stored in the site's database, without their location and camera details. Stories are private unless the writer asks to publish, and appear only after approval. Letters are never listed; anybody with the link can open them. Writers can delete both from the browser they used.

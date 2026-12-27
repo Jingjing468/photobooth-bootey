@@ -17,8 +17,8 @@ export const PATCH = (req: Request, ctx: Ctx) => answer(async () => {
   if (!s) return gone();
   const { share, agreed } = (await req.json().catch(() => ({}))) as { share?: unknown; agreed?: unknown };
   if (typeof share !== "boolean" || (share && agreed !== true)) return fail(422, "Please check that everybody in the photos is happy to be shown.");
-  setShared(s.id, share);
-  return Response.json({ status: ownStory(s.id, req.headers.get("x-owner") ?? "")?.status });
+  await setShared(s.id, share);
+  return Response.json({ status: (await ownStory(s.id, req.headers.get("x-owner") ?? ""))?.status });
 });
 export const DELETE = (req: Request, ctx: Ctx) => answer(async () => {
   if (foreign(req)) return fail(403, "Please use the form on the site.");

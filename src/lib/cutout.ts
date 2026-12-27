@@ -118,4 +118,11 @@ export function trim(c: HTMLCanvasElement) {
   o.getContext("2d")!.drawImage(c, -x0, -y0);
   return o;
 }
-export const png = (c: HTMLCanvasElement) => new Promise<Blob>((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("no picture"))), "image/png"));
+const blobOf = (c: HTMLCanvasElement, type: string) => new Promise<Blob>((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("no picture"))), type, 0.93));
+/** A see-through picture of at most 4 MB (Vercel accepts 4.5): as PNG, else WebP where the browser can make it, else a little smaller. */
+export async function png(c: HTMLCanvasElement): Promise<Blob> {
+  for (const type of ["image/png", "image/webp"]) { const b = await blobOf(c, type); if (b.size < 4_000_000) return b; }
+  const o = document.createElement("canvas"); o.width = Math.round(c.width * 0.8); o.height = Math.round(c.height * 0.8);
+  o.getContext("2d")!.drawImage(c, 0, 0, o.width, o.height);
+  return png(o);
+}

@@ -7,7 +7,7 @@ import { getStory } from "@/lib/server/diary";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ key?: string | string[] }> };
 const find = cache((id: string, key?: string) => getStory(id, key));
-const read = async ({ params, searchParams }: Props) => { const { slug } = await params, { key } = await searchParams, k = typeof key === "string" ? key : undefined; return { e: entry(slug), s: entry(slug) ? null : find(slug, k), k }; };
+const read = async ({ params, searchParams }: Props) => { const { slug } = await params, { key } = await searchParams, k = typeof key === "string" ? key : undefined; return { e: entry(slug), s: entry(slug) ? null : await find(slug, k), k }; };
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const { e, s } = await read(props);

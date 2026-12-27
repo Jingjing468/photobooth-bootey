@@ -17,7 +17,10 @@ async function shrink(blob: Blob): Promise<Blob> {
     const b = await createImageBitmap(blob), k = Math.min(1, 1800 / Math.max(b.width, b.height)), c = document.createElement("canvas");
     c.width = Math.round(b.width * k); c.height = Math.round(b.height * k);
     const g = c.getContext("2d")!; g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(b, 0, 0, c.width, c.height); b.close();
-    return (await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/jpeg", 0.9))) ?? blob;
+    let small: Blob | null = null;
+    // three photos have to fit in one 4.5 MB parcel, the most Vercel accepts
+    for (const q of [0.9, 0.8, 0.65, 0.5]) { small = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/jpeg", q)); if (!small || small.size < 1_350_000) break; }
+    return small ?? blob;
   } catch { return blob; }
 }
 
