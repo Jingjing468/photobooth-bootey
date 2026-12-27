@@ -8,7 +8,7 @@ import { LetterScene } from "./LetterScene";
 
 /** waiting, sliding out of the slot, held up to the light, turned over */
 type Phase = "idle" | "print" | "lift" | "letter";
-const TIMELINE: [Phase, number][] = [["print", 900], ["lift", 6000], ["letter", 9200]];
+const TIMELINE: [Phase, number][] = [["print", 900], ["lift", 6000], ["letter", 7600]];
 
 export function PrintHero() {
   const { t } = useLang();

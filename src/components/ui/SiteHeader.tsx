@@ -8,9 +8,9 @@ import { setLang, useLang } from "@/lib/i18n";
 export const links = [
   ["/", "Home"],
   ["/studio", "Photobooth"],
-  ["/gallery", "Gallery"],
   ["/stories", "Stories"],
   ["/about", "About"],
+  ["/gallery", "Gallery"],
 ] as const;
 
 /** the name in light vintage script */

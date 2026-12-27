@@ -1,7 +1,8 @@
 "use client";
 import { AnimatePresence, motion } from "framer-motion";
-import { Camera, FlipHorizontal2, ImagePlus, Lightbulb, LoaderCircle, Maximize, Minimize, RefreshCw, Zap, ZapOff, ZoomIn, ZoomOut } from "lucide-react";
+import { Camera, FlipHorizontal2, ImagePlus, Lightbulb, LoaderCircle, Maximize, Minimize, RefreshCw, Sparkles, Zap, ZapOff, ZoomIn, ZoomOut } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { POSES, poseUrl, type PoseSet } from "@/content/poses";
 import { filterName, type FilterId } from "@/lib/filters";
 import { useLang } from "@/lib/i18n";
 import type { Layout } from "@/lib/layouts";
@@ -9,6 +10,7 @@ import type { Shop } from "@/lib/shop";
 import { grab, useCamera, type CameraStatus } from "@/lib/useCamera";
 import { FilteredVideo, FilterPicker } from "./FilterPicker";
 import { LayoutPaper } from "./LayoutPaper";
+import { PoseCard, PosePicker } from "./PoseIdeas";
 import { makeShot, tinted, type Shot } from "./types";
 
 const HELP: Partial<Record<CameraStatus, [string, string]>> = {
@@ -26,6 +28,8 @@ const SHAPE = [4 / 3, 16 / 9] as const;
 const ZOOM = [1, 6] as const;
 /** kept while the page is open, so a photo taken again matches the others */
 let lastZoom = 1;
+/** the poses to copy (none until somebody chooses), and how far the arrows moved them; kept for the same reason */
+let lastPoses: { on: boolean; set: PoseSet; shift: number } = { on: false, set: POSES[0], shift: 0 };
 
 type Props = {
   shop: Shop; layout: Layout; shots: (Shot | null)[];
@@ -44,6 +48,10 @@ export function CameraBooth({ shop, layout, shots, retake, filter, onFilter, onL
   const zoomRef = useRef(zoom); zoomRef.current = zoom;
   /** width over height of what the camera sends */
   const [source, setSource] = useState<number>(SHAPE[0]);
+  const [poses, setPoses] = useState(lastPoses);
+  const [picking, setPicking] = useState(false);
+  /** while shooting: the photo to pose for, one ahead as soon as a photo is taken */
+  const [poseFor, setPoseFor] = useState(0);
   const stage = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<"frames" | "khmer" | "simple" | null>(null);
   const [seconds, setSeconds] = useState(3);
@@ -93,6 +101,10 @@ export function CameraBooth({ shop, layout, shots, retake, filter, onFilter, onL
 
   const changeZoom = useCallback((to: (z: number) => number) => setZoom((z) => Math.round(Math.max(ZOOM[0], Math.min(ZOOM[1], to(z))) * 100) / 100), []);
   useEffect(() => { lastZoom = zoom; }, [zoom]);
+  useEffect(() => {
+    lastPoses = poses;
+    if (poses.on) for (let i = 0; i < poses.set.count; i++) new Image().src = poseUrl(poses.set, i); // no waiting between two photos
+  }, [poses]);
   const { video } = cam;
   useEffect(() => { // also when a phone is turned on its side
     const v = video.current, read = () => { if (v?.videoWidth) setSource(v.videoWidth / v.videoHeight); };
@@ -129,7 +141,7 @@ export function CameraBooth({ shop, layout, shots, retake, filter, onFilter, onL
     setProblem(""); setShooting(true);
     const list = retake !== null ? [retake] : layout.slots.map((_, i) => i);
     for (const [k, i] of list.entries()) {
-      setIndex(i);
+      setIndex(i); setPoseFor(i);
       for (let s = seconds; s > 0; s--) {
         setCount(s);
         await wait(1000);
@@ -151,6 +163,7 @@ export function CameraBooth({ shop, layout, shots, retake, filter, onFilter, onL
       await wait(1500);
       if (!alive()) return;
       setPreview(null);
+      if (k < list.length - 1) setPoseFor(list[k + 1]);
       if (k < list.length - 1) { await wait(1500); if (!alive()) return; } // time to change pose
     }
     setShooting(false);
@@ -183,6 +196,7 @@ export function CameraBooth({ shop, layout, shots, retake, filter, onFilter, onL
   const live = cam.status === "ready";
   const print = useMemo(() => shots.map((s) => s && tinted(s, filter)), [shots, filter]);
 
+  const poseAt = (shooting ? poseFor : slotIndex) + poses.shift, changing = shooting && poses.on && poseFor !== index;
   const locked = shooting || retake !== null, total = layout.slots.length;
   const pill = "min-h-10 flex-1 whitespace-nowrap rounded-full px-2 font-label text-sm font-bold text-muted transition-colors disabled:opacity-50 aria-pressed:bg-white aria-pressed:text-accent aria-pressed:shadow-sm";
 
@@ -211,6 +225,7 @@ export function CameraBooth({ shop, layout, shots, retake, filter, onFilter, onL
 
       {/* the booth */}
       <div ref={booth} className={`order-1 min-w-0 lg:order-none ${full ? "wallpaper flex h-full w-full flex-col items-center justify-center p-4" : ""}`}>
+        {picking && <PosePicker value={poses.on ? poses.set : null} onClose={() => setPicking(false)} onPick={(set) => { setPoses((p) => (set ? { on: true, set, shift: 0 } : { ...p, on: false })); setPicking(false); }} />}
         {lit && <div aria-hidden className="screen-flash fixed inset-0 z-[100] bg-white" />}
         <div className={`relative mx-auto w-full ${full ? "max-w-[1200px]" : "max-w-[900px]"}`}>
           <div className={`paper overflow-hidden p-2.5 ${live && ring ? "ring-light" : ""}`}>
@@ -218,6 +233,13 @@ export function CameraBooth({ shop, layout, shots, retake, filter, onFilter, onL
               <div className="flex flex-wrap items-center justify-between gap-2 px-0.5 pb-2.5">
                 <div className="flex rounded-full bg-blush p-1 font-label text-sm font-bold" role="group" aria-label={t("Countdown length")}>
                   {[3, 5, 10].map((s) => <button key={s} aria-pressed={seconds === s} disabled={shooting} onClick={() => setSeconds(s)} className="h-9 min-w-10 rounded-full px-2 text-muted aria-pressed:bg-white aria-pressed:text-accent aria-pressed:shadow-sm">{t("{n}s", { n: s })}</button>)}
+                </div>
+                <div className="flex min-h-11 items-center rounded-full bg-blush pr-1.5 font-label text-sm font-bold max-sm:order-first max-sm:w-full max-sm:justify-between">
+                  <button aria-haspopup="dialog" disabled={shooting} onClick={() => setPicking(true)} className={`flex min-h-11 items-center gap-2 rounded-full pl-4 pr-3 hover:text-accent disabled:opacity-50 ${poses.on ? "text-accent" : ""}`}><Sparkles size={18} /> {t("Pose ideas")}</button>
+                  <button role="switch" aria-checked={poses.on} aria-label={t("Show poses to copy")} title={t(poses.on ? "Turn off" : "Turn on")} disabled={shooting && !poses.on} onClick={() => (poses.on ? setPoses((p) => ({ ...p, on: false })) : setPicking(true))} className="group flex h-11 items-center gap-2 rounded-full px-1.5 disabled:opacity-50">
+                    <span className="min-w-6 text-right text-[13px] text-muted group-aria-checked:text-accent">{t(poses.on ? "On" : "Off")}</span>
+                    <span aria-hidden className="flex h-[26px] w-11 items-center rounded-full bg-[#cfaab6] p-[3px] transition-colors group-aria-checked:bg-accent"><span className="h-5 w-5 rounded-full bg-white shadow-sm transition-transform group-aria-checked:translate-x-[18px]" /></span>
+                  </button>
                 </div>
                 <button role="switch" aria-checked={ring} onClick={() => setRing(!ring)} className="group flex min-h-11 items-center gap-2 rounded-full bg-blush px-4 font-label text-sm font-bold aria-checked:text-accent">
                   <Lightbulb size={18} className="group-aria-checked:fill-[#ffe08a]" /> {t("Ring light")}
@@ -236,7 +258,13 @@ export function CameraBooth({ shop, layout, shots, retake, filter, onFilter, onL
                 <AnimatePresence>
                   {count !== null && <motion.span key={`${index}-${count}`} className="pointer-events-none absolute inset-0 flex items-center justify-center font-swash text-[min(46cqh,46cqw)] font-black text-white [text-shadow:0_4px_24px_rgb(120_40_60/.75)]" initial={{ scale: 1.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0, transition: { duration: 0.12 } }} transition={{ type: "spring", stiffness: 260, damping: 18 }}>{count}</motion.span>}
                 </AnimatePresence>
-                {shooting && count === null && !preview && <p className="absolute inset-0 flex items-center justify-center text-center font-hand text-5xl font-bold text-white [text-shadow:0_2px_14px_rgb(120_40_60)]">{t("New pose!")}</p>}
+                {changing && (
+                  <motion.div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#3b1219]/45" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                    <p className="font-hand text-4xl font-bold text-white [text-shadow:0_2px_14px_rgb(120_40_60)]">{t("New pose!")}</p>
+                    <img src={poseUrl(poses.set, poseAt)} alt={t("Pose {n}: {name}", { n: (poseAt % poses.set.count) + 1, name: t(poses.set.name) })} className="h-[62cqh] w-auto max-w-[80cqw] rounded-2xl border-4 border-white object-cover shadow-xl" />
+                  </motion.div>
+                )}
+                {shooting && count === null && !preview && !changing && <p className="absolute inset-0 flex items-center justify-center text-center font-hand text-5xl font-bold text-white [text-shadow:0_2px_14px_rgb(120_40_60)]">{t("New pose!")}</p>}
                 {preview && <p className="absolute inset-x-0 bottom-3 text-center font-hand text-3xl font-bold text-white [text-shadow:0_2px_10px_rgb(120_40_60)]">{t("Lovely!")}</p>}
               </div>
               {help && (
@@ -264,7 +292,12 @@ export function CameraBooth({ shop, layout, shots, retake, filter, onFilter, onL
                   <button className="h-10 min-w-12 rounded-full pr-2 text-accent" onClick={() => changeZoom(() => 1)} aria-label={t("Show everything")} title={t("Show everything")}>{(zoom / 2).toFixed(1)}×</button>
                 </div>
               )}
-              {live && filter !== "none" && !preview && <p className="absolute left-2.5 top-2.5 rounded-full bg-white/90 px-3 py-1 font-label text-sm font-bold text-accent">{t(filterName(filter))}</p>}
+              {live && !preview && (
+                <div className="absolute left-2.5 top-2.5 grid justify-items-start gap-2">
+                  {poses.on && !changing && <PoseCard set={poses.set} at={poseAt} busy={shooting} onOpen={() => setPicking(true)} onTurn={(by) => setPoses((p) => ({ ...p, shift: (p.shift + by + p.set.count) % p.set.count }))} />}
+                  {filter !== "none" && !changing && <p className="rounded-full bg-white/90 px-3 py-1 font-label text-sm font-bold text-accent">{t(filterName(filter))}</p>}
+                </div>
+              )}
               {blink > 0 && <motion.div key={blink} className="pointer-events-none absolute inset-0 bg-white" initial={{ opacity: 0.6 }} animate={{ opacity: 0 }} transition={{ duration: 0.5 }} />}
             </div>
 
