@@ -161,7 +161,7 @@ export function Decorate({ shop, layout, onLayout, shots, all, order, onOrder, d
   const wide = layout.w / layout.h;
 
   return (
-    <div className="mx-auto grid max-w-[1240px] items-start gap-x-10 gap-y-5 px-4 pb-16 lg:grid-cols-[minmax(0,1fr)_460px]">
+    <div className="mx-auto grid max-w-[1240px] grid-cols-1 items-start gap-x-10 gap-y-5 px-4 pb-16 lg:grid-cols-[minmax(0,1fr)_460px]">
       <div className="sticky top-0 z-10 flex flex-col items-center max-lg:-mx-4 max-lg:bg-blush max-lg:py-3 lg:top-4">
         <div ref={board} tabIndex={-1} role="group" aria-label={t("Your print. Select a sticker to move it.")} onPointerDown={() => setPicked(null)} onDragOver={(e) => e.dataTransfer.types.includes("text/sticker") && e.preventDefault()} onDrop={drop}
           className="relative w-[min(92vw,calc(44svh*var(--a)))] rounded-[3px] shadow-[0_22px_40px_-16px_rgb(120_40_60/.6)] outline-none lg:w-[min(100%,calc(80svh*var(--a)))]" style={{ aspectRatio: wide, ["--a" as string]: wide }}>
@@ -281,7 +281,7 @@ export function Decorate({ shop, layout, onLayout, shots, all, order, onOrder, d
           <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="h-5 w-5 accent-accent" checked={!!time} onChange={(e) => set({ time: e.target.checked })} /> {t("Add time")}</label>
         </div>
         {items.length > 0 && <button className="mt-1 inline-flex min-h-11 items-center gap-2 font-label text-sm font-bold" onClick={() => { set({ items: [] }); setPicked(null); }}><Eraser size={16} /> {t("Clear stickers and text")}</button>}
-        <div className="mt-4 flex gap-3">
+        <div className="mt-4 flex gap-3 max-sm:[&>.btn]:px-4">
           <button className="btn btn-soft flex-1" onClick={onBack}><RotateCcw size={18} /> {t("Retake")}</button>
           <button className="btn flex-1 text-lg" disabled={!art} onClick={onPreview}><Check size={20} /> {t("Done")}</button>
         </div>

@@ -203,7 +203,7 @@ export function CameraBooth({ shop, layout, shots, retake, filter, onFilter, onL
   const toggle = "inline-flex min-h-12 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 font-label font-bold text-ink lg:max-xl:px-3 lg:max-xl:text-sm shadow-[inset_0_0_0_1.5px_var(--color-line)] transition-colors hover:bg-blush aria-pressed:bg-lotus/15 aria-pressed:text-accent aria-pressed:shadow-[inset_0_0_0_1.5px_var(--color-lotus)] max-sm:flex-1 max-sm:px-3 max-sm:text-sm";
 
   return (
-    <div className="mx-auto grid max-w-[1400px] items-start gap-6 px-4 pb-16 lg:grid-cols-[250px_minmax(0,1fr)_150px] xl:grid-cols-[260px_minmax(0,1fr)_180px]">
+    <div className="mx-auto grid max-w-[1400px] grid-cols-1 items-start gap-6 px-4 pb-16 lg:grid-cols-[250px_minmax(0,1fr)_150px] xl:grid-cols-[260px_minmax(0,1fr)_180px]">
       {/* frame picker */}
       <section aria-labelledby="pick" className="paper order-2 p-4 lg:order-none">
         <h2 id="pick" className="mb-3 px-1 font-label text-lg font-bold">{t("Pick your frame")}</h2>
@@ -303,7 +303,7 @@ export function CameraBooth({ shop, layout, shots, retake, filter, onFilter, onL
 
             {/* controls: only once there is a camera to control */}
             {live && (
-              <div className="grid gap-3.5 px-0.5 pb-1.5 pt-3.5">
+              <div className="grid grid-cols-1 gap-3.5 px-0.5 pb-1.5 pt-3.5">
                 <div className="flex flex-wrap items-center justify-center gap-2.5 xl:gap-4">
                   <button className={toggle} aria-pressed={mirror} onClick={() => setMirror(!mirror)}><FlipHorizontal2 size={18} /> {t(mirror ? "Mirror: On" : "Mirror: Off")}</button>
                   {shooting
